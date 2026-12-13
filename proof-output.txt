@@ -1,0 +1,120 @@
+starting postgres:55432 ...
+
+########## 1. schema + permissive policy ##########
+psql:/home/redoy/fiverr-gig/demo/01-schema-and-leak.sql:8: NOTICE:  schema "auth" does not exist, skipping
+DROP SCHEMA
+psql:/home/redoy/fiverr-gig/demo/01-schema-and-leak.sql:9: NOTICE:  table "invoices" does not exist, skipping
+psql:/home/redoy/fiverr-gig/demo/01-schema-and-leak.sql:9: NOTICE:  table "customers" does not exist, skipping
+psql:/home/redoy/fiverr-gig/demo/01-schema-and-leak.sql:9: NOTICE:  table "memberships" does not exist, skipping
+psql:/home/redoy/fiverr-gig/demo/01-schema-and-leak.sql:9: NOTICE:  table "tenants" does not exist, skipping
+DROP TABLE
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE FUNCTION
+DO
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+GRANT
+GRANT
+GRANT
+
+########## 2. probe: what tenant A can see ##########
+=== Identity: user of Acme Studio (tenant A) ===
+SET
+SET
+              tenant_id               |           name            |             email              
+--------------------------------------+---------------------------+--------------------------------
+ 11111111-1111-1111-1111-111111111111 | Acme Retail Ltd           | billing@acme-retail.test
+ 22222222-2222-2222-2222-222222222222 | Northwind Patient Records | accounts@northwind-dental.test
+(2 rows)
+
+ visible_customers 
+-------------------
+                 2
+(1 row)
+
+ visible_invoices 
+------------------
+                2
+(1 row)
+
+=== Cross-tenant rows returned above? If yes, the app is leaking. ===
+RESET
+
+########## 3. apply fix ##########
+DROP POLICY
+DROP POLICY
+ALTER TABLE
+psql:/home/redoy/fiverr-gig/demo/03-fix.sql:13: NOTICE:  policy "memberships_self" for relation "memberships" does not exist, skipping
+DROP POLICY
+CREATE POLICY
+CREATE FUNCTION
+GRANT
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+
+########## 4. verify ##########
+
+=== Tenant A (Acme Studio) after fix ===
+SET
+SET
+      name       |          email           
+-----------------+--------------------------
+ Acme Retail Ltd | billing@acme-retail.test
+(1 row)
+
+ visible_customers 
+-------------------
+                 1
+(1 row)
+
+ visible_invoices 
+------------------
+                1
+(1 row)
+
+RESET
+
+=== Tenant B (Northwind Dental) after fix ===
+SET
+SET
+           name            |             email              
+---------------------------+--------------------------------
+ Northwind Patient Records | accounts@northwind-dental.test
+(1 row)
+
+ visible_customers 
+-------------------
+                 1
+(1 row)
+
+ visible_invoices 
+------------------
+                1
+(1 row)
+
+RESET
+
+=== write attempt across tenants (must fail) ===
+SET
+SET
+psql:/home/redoy/fiverr-gig/demo/04-verify.sql:30: ERROR:  new row violates row-level security policy for table "customers"
+RESET
